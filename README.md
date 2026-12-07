@@ -1,5 +1,6 @@
 # SplitEasy
 **Live demo:** https://spliteasy-tau-two.vercel.app
+
 Add your friends, log shared expenses, and see who owes whom.
 
 Built for Week 1 of the CodGen MERN internship. This week is frontend only: the data lives in the browser (it is saved in `localStorage`, so a refresh keeps it). The backend comes in Week 2.
