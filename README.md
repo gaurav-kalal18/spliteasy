@@ -1,4 +1,5 @@
 # SplitEasy
+**Live demo:** https://spliteasy-tau-two.vercel.app
 
 Add your friends, log shared expenses, and see who owes whom. Your data is saved in MongoDB, so it is still there after a refresh.
 
