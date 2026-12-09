@@ -24,8 +24,8 @@ const riya = { id: "r", name: "Riya" };
 const karan = { id: "k", name: "Karan" };
 const people = [aman, riya, karan];
 const expenses = [
-  { id: "1", description: "Dinner", amount: 900, paidBy: "a" },
-  { id: "2", description: "Snacks", amount: 300, paidBy: "r" },
+  { id: "1", description: "Dinner", amount: 900, paidBy: "Aman" },
+  { id: "2", description: "Snacks", amount: 300, paidBy: "Riya" },
 ];
 
 const total = getTotalSpent(expenses);
@@ -46,7 +46,7 @@ check("settle-up payments", summary, ["Karan pays Aman 400", "Riya pays Aman 100
 
 // Uneven split: 100 between 3 people must still finish and add up
 const trio = [aman, riya, karan];
-const oddExpenses = [{ id: "9", description: "Cab", amount: 100, paidBy: "a" }];
+const oddExpenses = [{ id: "9", description: "Cab", amount: 100, paidBy: "Aman" }];
 const oddRows = getBalances(trio, oddExpenses);
 const oddPayments = getSettlements(oddRows);
 check("uneven split gives 2 payments", oddPayments.length, 2);

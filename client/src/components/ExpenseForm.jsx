@@ -7,6 +7,7 @@ export default function ExpenseForm({ people, onAddExpense }) {
   const [amount, setAmount] = useState("");
   const [chosenPayerId, setChosenPayerId] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const canAddExpenses = people.length >= MIN_PEOPLE;
 
@@ -22,7 +23,7 @@ export default function ExpenseForm({ people, onAddExpense }) {
     payerId = people[0].id;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const cleanDescription = description.trim();
@@ -41,11 +42,26 @@ export default function ExpenseForm({ people, onAddExpense }) {
       return;
     }
 
-    onAddExpense({
+    // paidBy is the person's name, which is what the API expects.
+    let payerName = "";
+    for (const person of people) {
+      if (person.id === payerId) {
+        payerName = person.name;
+      }
+    }
+
+    setSaving(true);
+    const problem = await onAddExpense({
       description: cleanDescription,
       amount: cleanAmount,
-      paidBy: payerId,
+      paidBy: payerName,
     });
+    setSaving(false);
+
+    if (problem) {
+      setError(problem);
+      return;
+    }
 
     setDescription("");
     setAmount("");
@@ -101,8 +117,8 @@ export default function ExpenseForm({ people, onAddExpense }) {
             </div>
           </div>
 
-          <button type="submit" className="button button-primary">
-            Add expense
+          <button type="submit" className="button button-primary" disabled={saving}>
+            {saving ? "Saving..." : "Add expense"}
           </button>
         </fieldset>
       </form>

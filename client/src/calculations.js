@@ -30,7 +30,7 @@ export function getBalances(people, expenses) {
   for (const person of people) {
     let paid = 0;
     for (const expense of expenses) {
-      if (expense.paidBy === person.id) {
+      if (expense.paidBy === person.name) {
         paid += expense.amount;
       }
     }
@@ -92,13 +92,20 @@ function byAmountDescending(a, b) {
   return b.amount - a.amount;
 }
 
-export function findPerson(people, personId) {
+export function findPersonByName(people, name) {
   for (const person of people) {
-    if (person.id === personId) {
+    if (person.name === name) {
       return person;
     }
   }
   return null;
+}
+
+export function formatDate(dateString) {
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
 }
 
 export function formatMoney(amount) {
@@ -109,8 +116,4 @@ export function formatMoney(amount) {
       maximumFractionDigits: 2,
     })
   );
-}
-
-export function makeId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }

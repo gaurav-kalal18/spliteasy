@@ -1,9 +1,16 @@
+import { useState } from "react";
 import Avatar from "./Avatar.jsx";
-import { findPerson, formatMoney } from "../calculations.js";
+import { findPersonByName, formatMoney, formatDate } from "../calculations.js";
 
+// The server already sends expenses newest first.
 export default function ExpenseList({ expenses, people, onDeleteExpense }) {
-  // Newest first, without changing the original array.
-  const newestFirst = [...expenses].reverse();
+  const [deletingId, setDeletingId] = useState("");
+
+  async function handleDelete(expenseId) {
+    setDeletingId(expenseId);
+    await onDeleteExpense(expenseId);
+    setDeletingId("");
+  }
 
   return (
     <section className="card" aria-labelledby="list-heading">
@@ -20,20 +27,23 @@ export default function ExpenseList({ expenses, people, onDeleteExpense }) {
 
       {expenses.length > 0 && (
         <ul className="expense-list">
-          {newestFirst.map((expense) => {
-            const payer = findPerson(people, expense.paidBy);
+          {expenses.map((expense) => {
+            const payer = findPersonByName(people, expense.paidBy);
             return (
               <li key={expense.id} className="expense-row">
                 {payer && <Avatar person={payer} />}
                 <div className="expense-text">
                   <p className="expense-title">{expense.description}</p>
-                  <p className="expense-sub">{payer ? payer.name : "Someone"} paid</p>
+                  <p className="expense-sub">
+                    {expense.paidBy} paid on {formatDate(expense.date)}
+                  </p>
                 </div>
                 <p className="expense-amount">{formatMoney(expense.amount)}</p>
                 <button
                   type="button"
                   className="icon-button"
-                  onClick={() => onDeleteExpense(expense.id)}
+                  onClick={() => handleDelete(expense.id)}
+                  disabled={deletingId === expense.id}
                   aria-label={"Delete " + expense.description}
                 >
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

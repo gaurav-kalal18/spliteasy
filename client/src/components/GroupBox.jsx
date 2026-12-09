@@ -5,12 +5,16 @@ import { MIN_PEOPLE, MAX_PEOPLE } from "../constants.js";
 export default function GroupBox({ people, onAddPerson, onRemovePerson }) {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const groupIsFull = people.length >= MAX_PEOPLE;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const problem = onAddPerson(name);
+    setSaving(true);
+    const problem = await onAddPerson(name);
+    setSaving(false);
+
     if (problem) {
       setMessage(problem);
       return;
@@ -19,8 +23,10 @@ export default function GroupBox({ people, onAddPerson, onRemovePerson }) {
     setMessage("");
   }
 
-  function handleRemove(person) {
-    const problem = onRemovePerson(person.id);
+  async function handleRemove(person) {
+    setSaving(true);
+    const problem = await onRemovePerson(person.id);
+    setSaving(false);
     setMessage(problem || "");
   }
 
@@ -50,6 +56,7 @@ export default function GroupBox({ people, onAddPerson, onRemovePerson }) {
                 type="button"
                 className="chip-remove"
                 onClick={() => handleRemove(person)}
+                disabled={saving}
                 aria-label={"Remove " + person.name}
               >
                 &times;
@@ -72,7 +79,7 @@ export default function GroupBox({ people, onAddPerson, onRemovePerson }) {
           disabled={groupIsFull}
           autoComplete="off"
         />
-        <button type="submit" className="button" disabled={groupIsFull}>
+        <button type="submit" className="button" disabled={groupIsFull || saving}>
           Add
         </button>
       </form>

@@ -2,3 +2,11 @@ node_modules
 dist
 .DS_Store
 *.log
+
+# Secrets: never commit these. The .env.example files are safe to commit.
+.env
+.env.*
+!.env.example
+.postman
+postman.postman
+postman
