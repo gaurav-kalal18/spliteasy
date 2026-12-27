@@ -3,13 +3,10 @@
 A full-stack expense splitter. Make a group, add what each person paid, and SplitEasy shows each person's share, who is owed money, and **exactly who should pay whom** to square everything up.
 
 Built during the CodGen MERN virtual internship: a React frontend, an Express API and a MongoDB database, with login, private groups and a settle-up feature.
-
 ## Live links
 
-| | |
-| --- | --- |
-| **Live app** | `https://spliteasy-tau-two.vercel.app` |
-| **Backend health check** | `https://spliteasy-gguc.onrender.com/api/health` |
+- **Live app:** [https://spliteasy-tau-two.vercel.app](https://spliteasy-tau-two.vercel.app)
+- **Backend health check:** [https://spliteasy-gguc.onrender.com/api/health](https://spliteasy-gguc.onrender.com/api/health)
 
 > **The first load can take about a minute.** The backend runs on Render's free plan, which puts the server to sleep when nobody has used it for a while. The first request after a break wakes it up. If the page seems stuck on "Loading", give it a minute and it will come to life. After that it is fast.
 
