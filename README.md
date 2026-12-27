@@ -8,8 +8,8 @@ Built during the CodGen MERN virtual internship: a React frontend, an Express AP
 
 | | |
 | --- | --- |
-| **Live app** | `https://YOUR-APP.vercel.app` |
-| **Backend health check** | `https://YOUR-API.onrender.com/api/health` |
+| **Live app** | `https://spliteasy-tau-two.vercel.app` |
+| **Backend health check** | `https://spliteasy-gguc.onrender.com/api/health` |
 
 > **The first load can take about a minute.** The backend runs on Render's free plan, which puts the server to sleep when nobody has used it for a while. The first request after a break wakes it up. If the page seems stuck on "Loading", give it a minute and it will come to life. After that it is fast.
 
