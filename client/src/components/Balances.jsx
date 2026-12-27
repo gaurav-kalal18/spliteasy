@@ -1,7 +1,8 @@
 import Avatar from "./Avatar.jsx";
-import { formatMoney } from "../calculations.js";
+import { colorForMember, formatMoney } from "../format.js";
 
-export default function Balances({ rows }) {
+// rows come from the server: [{ name, paid, balance }]
+export default function Balances({ rows, members }) {
   // The biggest balance fills half of the bar. Everyone else is scaled to it.
   let biggest = 0;
   for (const row of rows) {
@@ -34,11 +35,11 @@ export default function Balances({ rows }) {
           }
 
           return (
-            <li key={row.person.id} className="balance-row">
+            <li key={row.name} className="balance-row">
               <div className="balance-who">
-                <Avatar person={row.person} />
+                <Avatar name={row.name} color={colorForMember(members, row.name)} />
                 <div>
-                  <p className="balance-name">{row.person.name}</p>
+                  <p className="balance-name">{row.name}</p>
                   <p className="balance-paid">Paid {formatMoney(row.paid)}</p>
                 </div>
               </div>

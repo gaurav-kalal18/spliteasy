@@ -1,16 +1,54 @@
 {
   "info": {
-    "name": "SplitEasy API",
-    "description": "All 7 routes plus the error cases. Run the requests top to bottom. Start the server first.",
+    "name": "SplitEasy API (Weeks 3 and 4)",
+    "description": "Login, groups, expenses and settle-up. Start the server, then run the requests top to bottom. Tokens and ids are saved for you by the scripts in Postman.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const match = pm.info.requestName.match(/\\((\\d{3})\\)\\s*$/);",
+          "if (match) {",
+          "  pm.test(\"Status is \" + match[1], function () {",
+          "    pm.response.to.have.status(Number(match[1]));",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:5000"
     },
     {
-      "key": "personId",
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenBob",
+      "value": ""
+    },
+    {
+      "key": "aliceEmail",
+      "value": ""
+    },
+    {
+      "key": "groupId",
       "value": ""
     },
     {
@@ -20,10 +58,10 @@
   ],
   "item": [
     {
-      "name": "1. People",
+      "name": "0. Health",
       "item": [
         {
-          "name": "GET /api/people (200)",
+          "name": "GET /api/health (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -33,19 +71,27 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/health",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "health"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "1. Accounts",
+      "item": [
         {
-          "name": "POST /api/people - Aman (201)",
+          "name": "POST /api/auth/register - Alice (201)",
           "request": {
             "method": "POST",
             "header": [
@@ -55,23 +101,48 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "auth",
+                "register"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aman\"\n}"
+              "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"{{aliceEmail}}\",\n  \"password\": \"secret123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"aliceEmail\", \"alice\" + Date.now() + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", json.token);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "POST /api/people - Riya (201)",
+          "name": "POST /api/auth/register - same email again (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -81,23 +152,27 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "auth",
+                "register"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Riya\"\n}"
+              "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"{{aliceEmail}}\",\n  \"password\": \"secret123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "POST /api/people - Karan (201)",
+          "name": "POST /api/auth/register - short password (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -107,18 +182,82 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "auth",
+                "register"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Karan\"\n}"
+              "raw": "{\n  \"name\": \"Test\",\n  \"email\": \"short@example.com\",\n  \"password\": \"123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /api/auth/login - wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{aliceEmail}}\",\n  \"password\": \"wrong-password\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /api/auth/login - correct (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{aliceEmail}}\",\n  \"password\": \"secret123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -127,17 +266,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const data = pm.response.json();",
-                  "pm.collectionVariables.set(\"personId\", data._id);"
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", json.token);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "POST /api/people - duplicate (400)",
+          "name": "GET /api/auth/me (200)",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "Content-Type",
@@ -145,25 +284,22 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/auth/me",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "auth",
+                "me"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"aman\"\n}"
             }
           }
         },
         {
-          "name": "POST /api/people - empty name (400)",
+          "name": "GET /api/auth/me - no token (401)",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "Content-Type",
@@ -171,54 +307,28 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people",
+              "raw": "{{baseUrl}}/api/auth/me",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people"
+                "auth",
+                "me"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"   \"\n}"
-            }
-          }
-        },
-        {
-          "name": "POST /api/people - bad JSON (400)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/people",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "people"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{ not json"
+            "auth": {
+              "type": "noauth"
             }
           }
         }
       ]
     },
     {
-      "name": "2. Expenses",
+      "name": "2. Groups",
       "item": [
         {
-          "name": "POST /api/expenses - Dinner (201)",
+          "name": "POST /api/groups - create (201)",
           "request": {
             "method": "POST",
             "header": [
@@ -228,12 +338,153 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Weekend trip\",\n  \"members\": [\n    \"Aman\",\n    \"Riya\",\n    \"Karan\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"groupId\", json._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/groups - one member (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Solo\",\n  \"members\": [\n    \"Aman\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/groups - only mine (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/groups - no token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /api/groups/:id (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Expenses in a group",
+      "item": [
+        {
+          "name": "POST expenses - Dinner 900 by Aman (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             },
@@ -248,15 +499,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const data = pm.response.json();",
-                  "pm.collectionVariables.set(\"expenseId\", data._id);"
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"expenseId\", json._id);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "POST /api/expenses - Snacks (201)",
+          "name": "POST expenses - Snacks 300 by Riya (201)",
           "request": {
             "method": "POST",
             "header": [
@@ -266,12 +517,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             },
@@ -282,7 +535,7 @@
           }
         },
         {
-          "name": "GET /api/expenses - newest first (200)",
+          "name": "GET expenses - newest first (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -292,19 +545,21 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             }
           }
         },
         {
-          "name": "PUT /api/expenses/:id - edit (200)",
+          "name": "PUT expense - edit (200)",
           "request": {
             "method": "PUT",
             "header": [
@@ -314,12 +569,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses/{{expenseId}}",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses/{{expenseId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses",
                 "{{expenseId}}"
               ]
@@ -331,7 +588,7 @@
           }
         },
         {
-          "name": "PUT /api/expenses/:id - empty body (400)",
+          "name": "PUT expense - back to 900 (200)",
           "request": {
             "method": "PUT",
             "header": [
@@ -341,51 +598,26 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses/{{expenseId}}",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses/{{expenseId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses",
                 "{{expenseId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{}"
+              "raw": "{\n  \"description\": \"Dinner\",\n  \"amount\": 900\n}"
             }
           }
         },
         {
-          "name": "PUT /api/expenses/:id - unknown id (404)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/expenses/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "expenses",
-                "000000000000000000000000"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount\": 5\n}"
-            }
-          }
-        },
-        {
-          "name": "POST /api/expenses - missing description (400)",
+          "name": "POST expenses - missing description (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -395,12 +627,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             },
@@ -411,7 +645,7 @@
           }
         },
         {
-          "name": "POST /api/expenses - amount 0 (400)",
+          "name": "POST expenses - amount 0 (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -421,12 +655,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             },
@@ -437,7 +673,7 @@
           }
         },
         {
-          "name": "POST /api/expenses - unknown person (400)",
+          "name": "POST expenses - not a member (400)",
           "request": {
             "method": "POST",
             "header": [
@@ -447,12 +683,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "groups",
+                "{{groupId}}",
                 "expenses"
               ]
             },
@@ -461,11 +699,16 @@
               "raw": "{\n  \"description\": \"Test\",\n  \"amount\": 10,\n  \"paidBy\": \"Nobody\"\n}"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "4. Settle up",
+      "item": [
         {
-          "name": "DELETE /api/expenses/:id (200)",
+          "name": "GET /api/groups/:id/settlements (200)",
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "header": [
               {
                 "key": "Content-Type",
@@ -473,60 +716,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/expenses/{{expenseId}}",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/settlements",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "expenses",
-                "{{expenseId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "DELETE /api/expenses/:id - again (404)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/expenses/{{expenseId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "expenses",
-                "{{expenseId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "DELETE /api/expenses/:id - bad id (400)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/expenses/abc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "expenses",
-                "abc"
+                "groups",
+                "{{groupId}}",
+                "settlements"
               ]
             }
           }
@@ -534,12 +732,12 @@
       ]
     },
     {
-      "name": "3. Delete a person",
+      "name": "5. Another user cannot see Alice's data",
       "item": [
         {
-          "name": "DELETE /api/people/:id - Karan (200)",
+          "name": "POST /api/auth/register - Bob (201)",
           "request": {
-            "method": "DELETE",
+            "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
@@ -547,20 +745,138 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people/{{personId}}",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people",
-                "{{personId}}"
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob\",\n  \"email\": \"bob{{$timestamp}}@example.com\",\n  \"password\": \"bobpass1\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenBob\", json.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/groups - Bob sees none (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
               ]
             }
           }
         },
         {
-          "name": "DELETE /api/people/:id - again (404)",
+          "name": "GET Alice's group as Bob (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Alice's expenses as Bob (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}",
+                "expenses"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE Alice's group as Bob (404)",
           "request": {
             "method": "DELETE",
             "header": [
@@ -570,14 +886,125 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/people/{{personId}}",
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "people",
-                "{{personId}}"
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Clean up",
+      "item": [
+        {
+          "name": "DELETE expense (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses/{{expenseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}",
+                "expenses",
+                "{{expenseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE expense again (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}/expenses/{{expenseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}",
+                "expenses",
+                "{{expenseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE group and its expenses (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE group again (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "groups",
+                "{{groupId}}"
               ]
             }
           }

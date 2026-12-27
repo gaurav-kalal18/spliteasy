@@ -1,6 +1,12 @@
 import mongoose from "mongoose";
 
 const expenseSchema = new mongoose.Schema({
+  group: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Group",
+    required: true,
+    index: true,
+  },
   description: {
     type: String,
     required: [true, "Description is required"],
@@ -12,7 +18,7 @@ const expenseSchema = new mongoose.Schema({
     required: [true, "Amount is required"],
     min: [0.01, "Amount must be greater than 0"],
   },
-  // The name of the person who paid. It must match someone in the people list.
+  // The name of the group member who paid.
   paidBy: {
     type: String,
     required: [true, "paidBy is required"],

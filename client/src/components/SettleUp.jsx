@@ -1,22 +1,35 @@
 import Avatar from "./Avatar.jsx";
-import { formatMoney } from "../calculations.js";
+import { colorForMember, formatMoney } from "../format.js";
 
-export default function SettleUp({ payments }) {
+// payments come from the server: [{ from, to, amount }]
+export default function SettleUp({ payments, members, hasExpenses }) {
   return (
     <section className="card" aria-labelledby="settle-heading">
-      <h2 id="settle-heading">Settle up</h2>
+      <div className="card-head">
+        <h2 id="settle-heading">Settle up</h2>
+        {payments.length > 0 && (
+          <span className="count">
+            {payments.length} {payments.length === 1 ? "payment" : "payments"}
+          </span>
+        )}
+      </div>
 
-      {payments.length === 0 && <p className="message">Everyone is square. Nobody owes anything.</p>}
+      {payments.length === 0 && hasExpenses && (
+        <p className="all-settled">All settled. Nobody owes anything.</p>
+      )}
+      {payments.length === 0 && !hasExpenses && (
+        <p className="message">Nothing to settle yet. Add an expense to see who pays whom.</p>
+      )}
 
       {payments.length > 0 && (
         <ul className="payment-list">
           {payments.map((payment) => (
-            <li key={payment.from.id + "-" + payment.to.id} className="payment-row">
-              <Avatar person={payment.from} size="small" />
+            <li key={payment.from + "-" + payment.to} className="payment-row">
+              <Avatar name={payment.from} color={colorForMember(members, payment.from)} size="small" />
               <p className="payment-text">
-                <strong>{payment.from.name}</strong> pays <strong>{payment.to.name}</strong>
+                <strong>{payment.from}</strong> pays <strong>{payment.to}</strong>
               </p>
-              <Avatar person={payment.to} size="small" />
+              <Avatar name={payment.to} color={colorForMember(members, payment.to)} size="small" />
               <p className="payment-amount">{formatMoney(payment.amount)}</p>
             </li>
           ))}

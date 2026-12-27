@@ -71,54 +71,6 @@ select {
   padding: 20px 20px 40px;
 }
 
-.top {
-  padding: 8px 0 24px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--heading-font);
-  font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--teal);
-}
-
-.brand-mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(90deg, var(--sun) 50%, var(--teal) 50%);
-}
-
-.top .group-name {
-  width: 100%;
-  min-height: 0;
-  margin-top: 6px;
-  padding: 2px 0 6px;
-  border: 0;
-  border-bottom: 2px dashed transparent;
-  border-radius: 0;
-  background: transparent;
-  font-family: var(--heading-font);
-  font-weight: 800;
-  font-size: clamp(2rem, 6vw, 3.1rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.top .group-name:hover {
-  border-bottom-color: var(--line);
-}
-
-.top .group-name:focus {
-  outline: none;
-  box-shadow: none;
-  border-bottom-color: var(--teal);
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(300px, 370px) 1fr;
@@ -131,16 +83,6 @@ select {
   flex-direction: column;
   gap: 20px;
   min-width: 0;
-}
-
-.foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 32px;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 /* ---------- Cards ---------- */
@@ -687,4 +629,228 @@ input:disabled {
       transform: rotate(360deg);
     }
   }
+}
+
+
+/* ---------- App bar, page titles, links ---------- */
+
+.app-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--teal);
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.app-bar-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.app-bar-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-title {
+  margin: 4px 0 22px;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* ---------- Login and register ---------- */
+
+.auth-page {
+  max-width: 460px;
+  padding-top: 36px;
+}
+
+.auth-page .brand {
+  margin-bottom: 20px;
+}
+
+.auth-card {
+  padding: 26px 24px;
+}
+
+.auth-title {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-sub {
+  margin: 4px 0 4px;
+  color: var(--muted);
+}
+
+.auth-card .form-fields {
+  margin-top: 18px;
+}
+
+.auth-switch {
+  margin-top: 18px;
+  color: var(--muted);
+}
+
+.auth-switch a,
+.state-card a.button {
+  font-weight: 700;
+}
+
+.auth-switch a {
+  color: var(--teal);
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--field-radius);
+  background: #fbfdfd;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(14, 124, 134, 0.18);
+}
+
+/* ---------- Group list and members ---------- */
+
+.group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.group-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.group-link:hover {
+  color: var(--teal);
+}
+
+.group-card .chip-list {
+  margin-bottom: 14px;
+}
+
+.group-open {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.members-input .card-head label {
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.members-input .card-head {
+  margin-bottom: 10px;
+}
+
+.chip-plain {
+  padding-right: 12px;
+}
+
+.chip-list-flush {
+  margin-bottom: 0;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.slow-hint {
+  max-width: 36ch;
+  font-size: 0.92rem;
+}
+
+.all-settled {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--field-radius);
+  background: #e3f3ec;
+  color: var(--owed);
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .app-bar-name {
+    display: none;
+  }
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--sun) 50%, var(--teal) 50%);
 }

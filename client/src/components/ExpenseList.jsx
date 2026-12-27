@@ -1,9 +1,9 @@
 import { useState } from "react";
 import Avatar from "./Avatar.jsx";
-import { findPersonByName, formatMoney, formatDate } from "../calculations.js";
+import { colorForMember, formatMoney, formatDate } from "../format.js";
 
 // The server already sends expenses newest first.
-export default function ExpenseList({ expenses, people, onDeleteExpense }) {
+export default function ExpenseList({ expenses, members, onDeleteExpense }) {
   const [deletingId, setDeletingId] = useState("");
 
   async function handleDelete(expenseId) {
@@ -27,32 +27,29 @@ export default function ExpenseList({ expenses, people, onDeleteExpense }) {
 
       {expenses.length > 0 && (
         <ul className="expense-list">
-          {expenses.map((expense) => {
-            const payer = findPersonByName(people, expense.paidBy);
-            return (
-              <li key={expense.id} className="expense-row">
-                {payer && <Avatar person={payer} />}
-                <div className="expense-text">
-                  <p className="expense-title">{expense.description}</p>
-                  <p className="expense-sub">
-                    {expense.paidBy} paid on {formatDate(expense.date)}
-                  </p>
-                </div>
-                <p className="expense-amount">{formatMoney(expense.amount)}</p>
-                <button
-                  type="button"
-                  className="icon-button"
-                  onClick={() => handleDelete(expense.id)}
-                  disabled={deletingId === expense.id}
-                  aria-label={"Delete " + expense.description}
-                >
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-                  </svg>
-                </button>
-              </li>
-            );
-          })}
+          {expenses.map((expense) => (
+            <li key={expense.id} className="expense-row">
+              <Avatar name={expense.paidBy} color={colorForMember(members, expense.paidBy)} />
+              <div className="expense-text">
+                <p className="expense-title">{expense.description}</p>
+                <p className="expense-sub">
+                  {expense.paidBy} paid on {formatDate(expense.date)}
+                </p>
+              </div>
+              <p className="expense-amount">{formatMoney(expense.amount)}</p>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => handleDelete(expense.id)}
+                disabled={deletingId === expense.id}
+                aria-label={"Delete " + expense.description}
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                </svg>
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </section>

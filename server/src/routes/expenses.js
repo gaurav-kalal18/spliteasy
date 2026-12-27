@@ -8,32 +8,34 @@ import {
   checkDate,
 } from "../validation.js";
 
+// Mounted at /api/groups/:id/expenses. By the time a request gets here,
+// app.js has already checked the login and that the group belongs to the
+// user, and put the group in req.group.
 const router = Router();
 
-// GET /api/expenses - list all expenses, newest first
+// GET /api/groups/:id/expenses - newest first
 router.get("/", async (req, res) => {
-  const expenses = await Expense.find().sort({ date: -1, _id: -1 });
+  const expenses = await Expense.find({ group: req.group._id }).sort({ date: -1, _id: -1 });
   res.status(200).json(expenses);
 });
 
-// POST /api/expenses - add an expense. Body: { description, amount, paidBy, date? }
+// POST /api/groups/:id/expenses - body: { description, amount, paidBy, date? }
 router.post("/", async (req, res) => {
   const descriptionCheck = checkDescription(req.body.description);
   if (descriptionCheck.error) {
     return res.status(400).json({ error: descriptionCheck.error });
   }
-
   const amountCheck = checkAmount(req.body.amount);
   if (amountCheck.error) {
     return res.status(400).json({ error: amountCheck.error });
   }
-
-  const paidByCheck = await checkPaidBy(req.body.paidBy);
+  const paidByCheck = checkPaidBy(req.body.paidBy, req.group.members);
   if (paidByCheck.error) {
     return res.status(400).json({ error: paidByCheck.error });
   }
 
   const newExpense = {
+    group: req.group._id,
     description: descriptionCheck.value,
     amount: amountCheck.value,
     paidBy: paidByCheck.value,
@@ -51,16 +53,27 @@ router.post("/", async (req, res) => {
   res.status(201).json(expense);
 });
 
-// PUT /api/expenses/:id - edit an expense. Send any of: description, amount, paidBy, date
-router.put("/:id", async (req, res) => {
-  const idCheck = checkObjectId(req.params.id);
+// Finds an expense that is inside THIS group, or sends the error itself.
+async function findExpenseInGroup(req, res) {
+  const idCheck = checkObjectId(req.params.expenseId);
   if (idCheck.error) {
-    return res.status(400).json({ error: idCheck.error });
+    res.status(400).json({ error: idCheck.error });
+    return null;
   }
 
-  const expense = await Expense.findById(req.params.id);
+  const expense = await Expense.findOne({ _id: req.params.expenseId, group: req.group._id });
   if (!expense) {
-    return res.status(404).json({ error: "Expense not found" });
+    res.status(404).json({ error: "Expense not found" });
+    return null;
+  }
+  return expense;
+}
+
+// PUT /api/groups/:id/expenses/:expenseId - send any of: description, amount, paidBy, date
+router.put("/:expenseId", async (req, res) => {
+  const expense = await findExpenseInGroup(req, res);
+  if (!expense) {
+    return;
   }
 
   const body = req.body;
@@ -92,7 +105,7 @@ router.put("/:id", async (req, res) => {
   }
 
   if (body.paidBy !== undefined) {
-    const check = await checkPaidBy(body.paidBy);
+    const check = checkPaidBy(body.paidBy, req.group.members);
     if (check.error) {
       return res.status(400).json({ error: check.error });
     }
@@ -111,18 +124,14 @@ router.put("/:id", async (req, res) => {
   res.status(200).json(expense);
 });
 
-// DELETE /api/expenses/:id - delete one expense
-router.delete("/:id", async (req, res) => {
-  const idCheck = checkObjectId(req.params.id);
-  if (idCheck.error) {
-    return res.status(400).json({ error: idCheck.error });
-  }
-
-  const expense = await Expense.findByIdAndDelete(req.params.id);
+// DELETE /api/groups/:id/expenses/:expenseId
+router.delete("/:expenseId", async (req, res) => {
+  const expense = await findExpenseInGroup(req, res);
   if (!expense) {
-    return res.status(404).json({ error: "Expense not found" });
+    return;
   }
 
+  await expense.deleteOne();
   res.status(200).json({ message: "Expense deleted", expense: expense });
 });
 

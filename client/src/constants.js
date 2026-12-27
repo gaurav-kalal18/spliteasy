@@ -1,9 +1,9 @@
-export const MIN_PEOPLE = 2;
-export const MAX_PEOPLE = 6;
+export const MIN_MEMBERS = 2;
+export const MAX_MEMBERS = 6;
 export const MAX_NAME_LENGTH = 20;
-export const GROUP_NAME_KEY = "spliteasy-group-name";
+export const TOKEN_KEY = "spliteasy-token";
 
-// One colour per person so they are easy to tell apart in the lists.
+// One colour per group member so they are easy to tell apart in the lists.
 export const PERSON_COLORS = [
   "#FFB703",
   "#4CC9B0",

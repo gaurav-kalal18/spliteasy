@@ -1,15 +1,59 @@
 import express from "express";
 import cors from "cors";
-import peopleRoutes from "./routes/people.js";
+import mongoose from "mongoose";
+import authRoutes from "./routes/auth.js";
+import groupRoutes from "./routes/groups.js";
 import expenseRoutes from "./routes/expenses.js";
+import { requireAuth } from "./middleware/auth.js";
+import { loadGroup } from "./middleware/loadGroup.js";
 
 const app = express();
 
-app.use(cors());
+// Only the React app may call this API from a browser.
+// CLIENT_URL can hold one address, or several separated by commas.
+function getAllowedOrigins() {
+  const raw = process.env.CLIENT_URL || "http://localhost:5173";
+  const origins = [];
+  for (const part of raw.split(",")) {
+    const origin = part.trim().replace(/\/+$/, "");
+    if (origin !== "") {
+      origins.push(origin);
+    }
+  }
+  return origins;
+}
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // Postman, curl and the health check send no Origin header. Let them through.
+      if (!origin) {
+        return callback(null, true);
+      }
+      callback(null, getAllowedOrigins().includes(origin));
+    },
+  })
+);
 app.use(express.json());
 
-app.use("/api/people", peopleRoutes);
-app.use("/api/expenses", expenseRoutes);
+// A request with no body leaves req.body undefined. Make it an empty object
+// so the routes can safely read req.body.name and friends.
+app.use((req, res, next) => {
+  if (req.body === undefined) {
+    req.body = {};
+  }
+  next();
+});
+
+// Used to check that a deployed server is awake.
+app.get("/api/health", (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.status(200).json({ status: "ok", database: connected ? "connected" : "disconnected" });
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/groups", requireAuth, groupRoutes);
+app.use("/api/groups/:id/expenses", requireAuth, loadGroup, expenseRoutes);
 
 // Any other URL
 app.use((req, res) => {
@@ -22,7 +66,7 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ error: "Request body is not valid JSON" });
   }
   if (err.code === 11000) {
-    return res.status(400).json({ error: "That name is already in the group" });
+    return res.status(400).json({ error: "That value is already in use" });
   }
   if (err.name === "ValidationError") {
     return res.status(400).json({ error: err.message });

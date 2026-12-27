@@ -1,4 +1,4 @@
-import { formatMoney } from "../calculations.js";
+import { formatMoney } from "../format.js";
 
 export default function Summary({ total, share, peopleCount }) {
   return (
@@ -8,9 +8,7 @@ export default function Summary({ total, share, peopleCount }) {
         <p className="summary-number">{formatMoney(total)}</p>
       </div>
       <div className="summary-item">
-        <p className="summary-label">
-          Each person's share{peopleCount > 0 ? " (split " + peopleCount + " ways)" : ""}
-        </p>
+        <p className="summary-label">Each person's share (split {peopleCount} ways)</p>
         <p className="summary-number">{formatMoney(share)}</p>
       </div>
     </section>
